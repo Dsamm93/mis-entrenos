@@ -1,0 +1,55 @@
+MIS ENTRENO — paquete instalable (PWA)
+
+CONTENIDO
+- index.html: tu aplicación original, preparada para PWA.
+- manifest.json: nombre, icono y configuración de instalación.
+- sw.js: caché para abrir la aplicación sin conexión después de la primera visita.
+- icon-180.png, icon-192.png, icon-512.png: iconos de la aplicación (van en la raíz del sitio, no en una carpeta).
+
+PUBLICACIÓN
+1. Descomprime este ZIP.
+2. Sube TODOS los archivos a un hosting estático que use HTTPS
+   (por ejemplo, Netlify Drop o GitHub Pages). No abras index.html como archivo local:
+   los Service Workers requieren HTTPS o localhost.
+3. Abre la URL publicada en Safari en tu iPhone.
+4. Pulsa Compartir > Añadir a pantalla de inicio > Añadir.
+
+DATOS
+La aplicación conserva los registros en localStorage del navegador/dispositivo.
+No hay cuenta, nube ni sincronización entre dispositivos. Evita borrar los datos
+del sitio si quieres conservar tus entrenamientos y haz respaldos periódicos.
+
+NOTA
+El funcionamiento sin conexión se activa después de abrir la URL publicada al menos
+una vez con internet. En iOS, la instalación se hace desde Safari.
+
+CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 7 dic 2026)
+- Tema verde olivo con dinosaurios: toda la app ahora es verde olivo (claro y
+  oscuro), Gym es 🦖, Running es 🦕 y Funcional es 🦴.
+- Mis datos (en Personas): Exportar guarda una copia de todas las personas,
+  planes y progreso en un archivo; Importar carga esa copia en otro
+  dispositivo o navegador.
+- Programa de 12 meses: cada mes tiene su propio plan semanal (Gym, Running y
+  Funcional), que se repite todas las semanas de ese mes. En Plan elige el mes
+  con el selector de arriba para editarlo; Hoy y Semana siempre usan el mes
+  actual del programa. El programa empieza el día que abres esta versión por
+  primera vez; la fecha se puede cambiar en la pestaña Reporte.
+- Reporte: nueva pestaña con el avance mes por mes (ejercicios completados,
+  porcentaje por deporte y km corridos) y el total del programa.
+- Personas: nueva pestaña para añadir a las personas que entrenas. Cada una
+  tiene su propio plan, ejercicios y progreso, independientes de los demás.
+  Toca Ver para abrir los entrenos de esa persona; en Hoy, Plan, Semana y
+  Progreso siempre se muestra de quién son los datos. Tu plan anterior quedó
+  guardado como "Yo" y no se pierde.
+- Timer: nueva pestaña al final, con dos modos. Intervalos: elige de 1 a 10
+  intervalos, segundos de trabajo y de descanso, con señal en cada cambio y
+  tres al terminar. EMOM: elige los minutos; cada minuto suena una señal y
+  empieza el siguiente. Botones de Iniciar/Pausar y Reiniciar.
+- Los botones de martes y miércoles en Plan ya no se ven iguales: ahora dicen Ma y Mi.
+- El modo sin conexión ya no se queda con la versión vieja: al abrir la app con
+  internet siempre carga la versión más reciente publicada, y solo usa la copia
+  guardada cuando no hay conexión. Así, el próximo despliegue se ve de inmediato
+  en todos los dispositivos.
+- Verificado: el lunes de Funcional es Descanso y el miércoles tiene 3 ejercicios
+  (Burpees, Kettlebell swing, Remo en TRX); Semana y Plan ya no pueden contar
+  distinto porque leen del mismo plan.
