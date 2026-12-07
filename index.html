@@ -116,12 +116,50 @@ function chips(cnt){return'<div class="days sp">'+SK.map(function(k){var n=cnt?t
 function vHoy(){
 var c=cfg(),d=plan(dow),dn=S.done[today]||[],n=d.ex.length,k=d.ex.filter(function(e){return dn.indexOf(e.id)>-1}).length;
 var h='<span class="badge">🦕 Hoy toca</span><h1>'+DN[dow]+' '+now.getDate()+'</h1><p class="sub">'+(pname()==='Yo'?'':esc(pname())+' · ')+now.toLocaleDateString('es-MX',{month:'long',year:'numeric'})+'</p>'+chips(true)+'<p class="sub" style="margin-top:-2px">'+c.n+' · '+esc(d.title)+'</p>';
-if(!n)return h+'<div class="empty">Hoy no hay '+c.n.toLowerCase()+' en tu plan.<br>Agrega ejercicios en la pestaña Plan.</div>';
+if(!n)return h+'<div class="empty">Hoy no hay '+c.n.toLowerCase()+' en tu plan.<br>Agrega ejercicios en la pestaña Plan.</div><div style="margin-top:12px"><button class="btn p" style="width:100%;height:48px" data-a="share">📷 Compartir el programa de hoy como imagen</button></div>';
 h+='<div class="meta">'+k+' de '+n+' listos</div><div class="bar"><i style="width:'+(100*k/n)+'%"></i></div>';
 d.ex.forEach(function(e){var ok=dn.indexOf(e.id)>-1,l=lastLog(e.name);
 h+='<div class="card'+(ok?' ok':'')+'"><div class="row"><div class="grow"><div class="nm">'+esc(e.name)+'</div><div class="meta">'+c.sum(e)+(l?' · antes: '+l.w+' '+c.u+' ('+fmt(new Date(l.date+'T12:00:00'))+')':'')+'</div></div><button class="chk" data-a="done" data-id="'+e.id+'" aria-label="Marcar listo">'+(ok?'✓':'')+'</button></div>'+
 '<div class="step"><button data-a="dec" data-id="'+e.id+'" aria-label="Menos">−</button><input type="number" inputmode="decimal" step="0.5" value="'+e.w+'" data-f="w" data-id="'+e.id+'" aria-label="'+c.l.w+'"><button data-a="inc" data-id="'+e.id+'" aria-label="Más">+</button><span class="meta">'+c.u+'</span></div></div>'});
-return h}
+return h+'<div style="margin-top:12px"><button class="btn p" style="width:100%;height:48px" data-a="share">📷 Compartir el programa de hoy como imagen</button></div>'}
+function hoyImg(){
+var c=cfg(),d=plan(dow);
+var ds=now.toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ds=ds.charAt(0).toUpperCase()+ds.slice(1);
+return {date:ds,person:pname()==='Yo'?'Mi programa de hoy':'Programa de '+pname(),sport:c.n,title:d.title,
+ex:d.ex.map(function(e){return {name:e.name,detail:c.sum(e)+(e.w>0?' · '+e.w+' '+c.u:'')}})}}
+function fitTxt(g,t,mw){if(g.measureText(t).width<=mw)return t;while(t.length>1&&g.measureText(t+'…').width>mw)t=t.slice(0,-1);return t+'…'}
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function dlBlob(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='programa-hoy.png';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500)}
+function shareHoy(){
+try{
+var info=hoyImg(),W=1080,P=64,rows=info.ex.length;
+var H=190+70+70+66+40+(rows?rows*140:90)+120;
+var cv=document.createElement('canvas');cv.width=W;cv.height=H;
+var g=cv.getContext('2d');
+g.fillStyle='#f4f2e9';g.fillRect(0,0,W,H);
+g.fillStyle='#5a6e2f';g.fillRect(0,0,W,190);
+g.fillStyle='#fff';g.font='700 54px Georgia, serif';g.fillText('🦖 Mis Entrenos',P,92);
+g.font='28px system-ui, sans-serif';g.fillStyle='#e6e8d2';g.fillText(info.date,P,146);
+var y=262;
+g.fillStyle='#2e2f23';g.font='700 46px Georgia, serif';g.fillText(fitTxt(g,info.person,W-2*P),P,y);y+=70;
+g.fillStyle='#5a6e2f';g.font='700 40px Georgia, serif';g.fillText(fitTxt(g,info.sport+' · '+info.title,W-2*P),P,y);y+=66;
+g.fillStyle='#dcd8c3';g.fillRect(P,y,W-2*P,3);y+=52;
+if(!rows){g.fillStyle='#6f7261';g.font='40px Georgia, serif';g.fillText('Hoy toca descanso 🦕',P,y+40)}
+info.ex.forEach(function(e,i){
+g.fillStyle='#fffdf5';rr(g,P,y,W-2*P,120,24);g.fill();
+g.fillStyle='#2e2f23';g.font='700 38px Georgia, serif';g.fillText(fitTxt(g,(i+1)+'. '+e.name,W-2*P-64),P+32,y+52);
+g.fillStyle='#6f7261';g.font='32px system-ui, sans-serif';g.fillText(e.detail,P+32,y+96);
+y+=140});
+g.fillStyle='#6f7261';g.font='28px system-ui, sans-serif';
+g.fillText('dsamm93.github.io/mis-entrenos',P,H-52);
+cv.toBlob(function(b){
+if(!b)return;
+var f=new File([b],'programa-hoy.png',{type:'image/png'});
+if(navigator.share&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Programa de hoy'}).catch(function(){dlBlob(b)})}
+else dlBlob(b);
+},'image/png');
+}catch(e){alert('No se pudo crear la imagen. Inténtalo de nuevo.')}} 
 function vPlan(){
 var c=cfg(),d=plan(editDay),h='<h1>'+(pname()==='Yo'?'Mi plan':'Plan de '+esc(pname()))+'</h1><p class="sub">'+mlabel(editMonth)+' · Elige deporte y día para editarlo.</p><select class="sel" data-f="emonth" aria-label="Mes del programa">'+S.prog.months.map(function(_,m){return '<option value="'+m+'"'+(m===editMonth?' selected':'')+'>'+mlabel(m)+'</option>'}).join('')+'</select>'+chips(false)+'<div class="days">';
 for(var i=1;i<=7;i++){var x=i%7;h+='<button class="'+(x===editDay?'on ':'')+(x===dow?'hoy':'')+'" data-a="day" data-d="'+x+'">'+DS[x]+'</button>'}
@@ -252,6 +290,7 @@ else if(a==='pers'){switchPerson(b.dataset.id);tab='hoy'}
 else if(a==='addp'){var nv=document.getElementById('newp');addPerson(nv?nv.value:'');tab='pers'}
 else if(a==='delp'){if(confirm('¿Quitar a esta persona y todos sus datos?'))delPerson(b.dataset.id)}
 else if(a==='export'){try{var blob=new Blob([JSON.stringify(DB)],{type:'application/json'});var u=URL.createObjectURL(blob);var l=document.createElement('a');l.href=u;l.download='mis-entrenos-copia.json';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}catch(e){}}
+else if(a==='share'){shareHoy()}
 else if(a==='tmode'){tStop();TM.mode=b.dataset.m;TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;TM.eidx=1;TM.eremain=60;TM.tidx=1;TM.tphase='work';TM.tremain=20}
 else if(a==='tstart'){tStart()}
 else if(a==='treset'){tReset()}
