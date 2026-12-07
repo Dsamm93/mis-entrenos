@@ -184,13 +184,16 @@ var h='<h1>Personas 🦖</h1><p class="sub">Cada persona tiene su propio plan y 
 DB.profiles.forEach(function(p){var d=DB.data[p.id],w=weekStats(d),pc=w.total?Math.round(100*w.done/w.total):0;
 h+='<div class="card'+(p.id===DB.activeId?' ok':'')+'"><div class="row"><div class="grow"><div class="nm">'+esc(p.name)+(p.id===DB.activeId?' · activa':'')+'</div><div class="meta">Esta semana: '+w.done+'/'+w.total+' ejercicios · '+pc+'%</div></div><button class="btn p" data-a="pers" data-id="'+p.id+'">Ver</button></div><div class="f"><input class="n" value="'+esc(p.name)+'" data-f="pname" data-id="'+p.id+'" aria-label="Nombre de la persona">'+(DB.profiles.length>1?'<button class="btn d" data-a="delp" data-id="'+p.id+'">Quitar</button>':'')+'</div></div>'});
 return h+'<div class="card"><div class="nm">Agregar persona</div><div class="f"><input class="n" id="newp" placeholder="Nombre" aria-label="Nombre de la persona"></div><button class="btn p" style="width:100%;height:46px;margin-top:8px" data-a="addp">Agregar persona</button></div><div class="card"><div class="nm">Mis datos</div><p class="meta">Guarda una copia de todas las personas, planes y progreso, o carga una copia en otro dispositivo.</p><div style="display:flex;gap:8px"><button class="btn p" style="flex:1;height:46px" data-a="export">Exportar</button><label class="btn" style="flex:1;height:46px;line-height:44px;text-align:center;cursor:pointer">Importar<input type="file" accept=".json,application/json" data-f="import" style="display:none"></label></div><div class="meta" id="impmsg"></div></div>'}
-var TM={mode:'int',running:false,done:false,phase:'work',idx:1,total:10,work:40,rest:20,remain:40,emin:10,eremain:60,eidx:1,timer:null,ac:null};
+var TM={mode:'int',running:false,done:false,phase:'work',idx:1,total:10,work:40,rest:20,remain:40,emin:10,eremain:60,eidx:1,trounds:8,tidx:1,tphase:'work',tremain:20,timer:null,ac:null};
 function beep(n,f){try{if(!TM.ac)return;var t=TM.ac.currentTime;for(var i=0;i<n;i++){var o=TM.ac.createOscillator(),g=TM.ac.createGain();o.connect(g);g.connect(TM.ac.destination);o.frequency.value=f||880;g.gain.setValueAtTime(0.001,t+i*0.18);g.gain.exponentialRampToValueAtTime(0.4,t+i*0.18+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+i*0.18+0.16);o.start(t+i*0.18);o.stop(t+i*0.18+0.18)}}catch(e){}}
 function tStop(){if(TM.timer){clearInterval(TM.timer);TM.timer=null}TM.running=false}
 function tTick(){
 if(TM.mode==='int'){
 TM.remain--;
 if(TM.remain<=0){if(TM.phase==='work'){if(TM.idx>=TM.total){TM.done=true;tStop();beep(3,880);updTimer();return}TM.phase='rest';TM.remain=TM.rest;beep(2,660)}else{TM.idx++;TM.phase='work';TM.remain=TM.work;beep(1,880)}}
+}else if(TM.mode==='tabata'){
+TM.tremain--;
+if(TM.tremain<=0){if(TM.tphase==='work'){if(TM.tidx>=TM.trounds){TM.done=true;tStop();beep(3,880);updTimer();return}TM.tphase='rest';TM.tremain=10;beep(2,660)}else{TM.tidx++;TM.tphase='work';TM.tremain=20;beep(1,880)}}
 }else{
 TM.eremain--;
 if(TM.eremain<=0){if(TM.eidx>=TM.emin){TM.done=true;tStop();beep(3,880);updTimer();return}TM.eidx++;TM.eremain=60;beep(1,880)}}
@@ -198,21 +201,25 @@ updTimer()}
 function tStart(){
 if(TM.running){tStop();draw();return}
 try{var AC=window.AudioContext||window.webkitAudioContext;TM.ac=TM.ac||new AC();if(TM.ac.resume)TM.ac.resume()}catch(e){}
-if(TM.done){TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;TM.eidx=1;TM.eremain=60}
+if(TM.done){TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;TM.eidx=1;TM.eremain=60;TM.tidx=1;TM.tphase='work';TM.tremain=20}
 if(TM.mode==='int'&&TM.remain<=0){TM.idx=1;TM.phase='work';TM.remain=TM.work}
+if(TM.mode==='tabata'&&TM.tremain<=0){TM.tidx=1;TM.tphase='work';TM.tremain=20}
 if(TM.mode==='emom'&&TM.eremain<=0){TM.eidx=1;TM.eremain=60}
 TM.running=true;beep(1,880);TM.timer=setInterval(tTick,1000);draw()}
-function tReset(){tStop();TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;TM.eidx=1;TM.eremain=60;draw()}
+function tReset(){tStop();TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;TM.eidx=1;TM.eremain=60;TM.tidx=1;TM.tphase='work';TM.tremain=20;draw()}
 function mm(s){return Math.floor(s/60)+':'+pad(s%60)}
 function updTimer(){var el=document.getElementById('tdisp');if(!el){tStop();return}el.innerHTML=tDisp()}
 function tDisp(){
 if(TM.mode==='int'){var pc=TM.done?100:Math.round(100*(TM.idx-1+(TM.phase==='rest'?1:0))/TM.total);
 return '<div class="meta">'+(TM.done?'Terminado':(TM.phase==='work'?'Trabajo':'Descanso')+' · Intervalo '+TM.idx+' de '+TM.total)+'</div><div style="font:700 56px/1.1 Georgia,serif;color:var(--acc)">'+mm(Math.max(0,TM.remain))+'</div><div class="bar"><i style="width:'+pc+'%"></i></div>'}
+if(TM.mode==='tabata'){var pc3=TM.done?100:Math.round(100*(TM.tidx-1+(TM.tphase==='rest'?1:0))/TM.trounds);
+return '<div class="meta">'+(TM.done?'Terminado':(TM.tphase==='work'?'Trabajo':'Descanso')+' · Ronda '+TM.tidx+' de '+TM.trounds)+'</div><div style="font:700 56px/1.1 Georgia,serif;color:var(--acc)">'+mm(Math.max(0,TM.tremain))+'</div><div class="bar"><i style="width:'+pc3+'%"></i></div>'}
 var pc2=TM.done?100:Math.round(100*(TM.eidx-1)/TM.emin);
 return '<div class="meta">'+(TM.done?'Terminado':'Minuto '+TM.eidx+' de '+TM.emin)+'</div><div style="font:700 56px/1.1 Georgia,serif;color:var(--acc)">'+mm(Math.max(0,TM.eremain))+'</div><div class="bar"><i style="width:'+pc2+'%"></i></div>'}
 function vTimer(){
-var h='<h1>Timer</h1><p class="sub">Intervalos y EMOM para tus sesiones.</p><div class="days"><button class="'+(TM.mode==='int'?'on':'')+'" data-a="tmode" data-m="int">Intervalos</button><button class="'+(TM.mode==='emom'?'on':'')+'" data-a="tmode" data-m="emom">EMOM</button></div>';
+var h='<h1>Timer</h1><p class="sub">Intervalos, EMOM y Tabata para tus sesiones.</p><div class="days"><button class="'+(TM.mode==='int'?'on':'')+'" data-a="tmode" data-m="int">Intervalos</button><button class="'+(TM.mode==='emom'?'on':'')+'" data-a="tmode" data-m="emom">EMOM</button><button class="'+(TM.mode==='tabata'?'on':'')+'" data-a="tmode" data-m="tabata">Tabata</button></div>';
 if(TM.mode==='int'){h+='<div class="card"><div class="f"><label>Intervalos (1–10)<input class="n" type="number" min="1" max="10" value="'+TM.total+'" data-f="tint"></label><label>Trabajo (seg)<input class="n" type="number" min="5" max="600" step="5" value="'+TM.work+'" data-f="twork"></label><label>Descanso (seg)<input class="n" type="number" min="5" max="600" step="5" value="'+TM.rest+'" data-f="trest"></label></div><p class="meta">Suena una señal en cada cambio y tres al terminar.</p></div>'}
+else if(TM.mode==='tabata'){h+='<div class="card"><div class="f"><label>Rondas (1–10)<input class="n" type="number" min="1" max="10" value="'+TM.trounds+'" data-f="trounds"></label></div><p class="meta">20 seg de trabajo y 10 de descanso por ronda. Con 8 rondas son 4 minutos.</p></div>'}
 else{h+='<div class="card"><div class="f"><label>Minutos (1–30)<input class="n" type="number" min="1" max="30" value="'+TM.emin+'" data-f="emin"></label></div><p class="meta">Cada minuto suena una señal y empieza el siguiente minuto.</p></div>'}
 h+='<div class="card" style="text-align:center"><div id="tdisp">'+tDisp()+'</div></div>';
 return h+'<div style="display:flex;gap:8px"><button class="btn p" style="flex:1;height:52px" data-a="tstart">'+(TM.running?'Pausar':'Iniciar')+'</button><button class="btn" style="flex:1;height:52px" data-a="treset">Reiniciar</button></div>'}
@@ -245,7 +252,7 @@ else if(a==='pers'){switchPerson(b.dataset.id);tab='hoy'}
 else if(a==='addp'){var nv=document.getElementById('newp');addPerson(nv?nv.value:'');tab='pers'}
 else if(a==='delp'){if(confirm('¿Quitar a esta persona y todos sus datos?'))delPerson(b.dataset.id)}
 else if(a==='export'){try{var blob=new Blob([JSON.stringify(DB)],{type:'application/json'});var u=URL.createObjectURL(blob);var l=document.createElement('a');l.href=u;l.download='mis-entrenos-copia.json';document.body.appendChild(l);l.click();l.remove();setTimeout(function(){URL.revokeObjectURL(u)},1000)}catch(e){}}
-else if(a==='tmode'){tStop();TM.mode=b.dataset.m;TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;TM.eidx=1;TM.eremain=60}
+else if(a==='tmode'){tStop();TM.mode=b.dataset.m;TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;TM.eidx=1;TM.eremain=60;TM.tidx=1;TM.tphase='work';TM.tremain=20}
 else if(a==='tstart'){tStart()}
 else if(a==='treset'){tReset()}
 else if(a==='sport'){S.sport=b.dataset.s}
@@ -263,6 +270,7 @@ if(f==='cx'){cx[S.sport]=i.value;draw();return}
 if(f==='pname'){var pr=DB.profiles.filter(function(x){return x.id===i.dataset.id})[0];if(pr)pr.name=i.value;save();return}
 if(f==='import'){var fl=i.files&&i.files[0];if(fl){var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(rd.result);if(importData(d)){draw();impMsg('Datos importados.')}else impMsg('Ese archivo no es una copia válida.')}catch(e){impMsg('No se pudo leer el archivo.')}};rd.readAsText(fl)}return}
 if(f==='tint'){tStop();TM.total=Math.min(10,Math.max(1,parseInt(i.value)||1));TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;draw();return}
+if(f==='trounds'){tStop();TM.trounds=Math.min(10,Math.max(1,parseInt(i.value)||8));TM.done=false;TM.tidx=1;TM.tphase='work';TM.tremain=20;draw();return}
 if(f==='twork'){tStop();TM.work=Math.min(600,Math.max(5,parseInt(i.value)||40));TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;draw();return}
 if(f==='trest'){tStop();TM.rest=Math.min(600,Math.max(5,parseInt(i.value)||20));TM.done=false;TM.idx=1;TM.phase='work';TM.remain=TM.work;draw();return}
 if(f==='emin'){tStop();TM.emin=Math.min(30,Math.max(1,parseInt(i.value)||10));TM.done=false;TM.eidx=1;TM.eremain=60;draw();return}
