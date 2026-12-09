@@ -23,18 +23,52 @@ NOTA
 El funcionamiento sin conexión se activa después de abrir la URL publicada al menos
 una vez con internet. En iOS, la instalación se hace desde Safari.
 
-CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 7 dic 2026)
+CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 8 dic 2026)
+- Fondo negro con verde cool (v4.1): la app ahora siempre es de fondo negro con verde brillante, sin importar el modo claro u oscuro del teléfono. La imagen para compartir también es negra con verde brillante.
+- Verde esmeralda (menos brillante): el acento verde ahora es esmeralda en vez de verde neón, combina mejor con el fondo negro.
+- Tema verde y negro (v4): la app ya no es verde olivo con dinosaurios; ahora es verde y negro, estilo pro para entrenar: fondo claro con verde intenso, modo oscuro negro con verde brillante, títulos en letra moderna, y Gym, Running y Funcional sin emojis. La imagen para compartir también es negra y verde, y los iconos son una mancuerna verde sobre negro.
+- Programa de 52 semanas: el programa ya no es por meses, es semana por
+  semana durante un año completo. Cada semana tiene su propio plan (Gym,
+  Running y Funcional) para los 7 días, y se puede modificar todo. En Plan
+  elige la semana con el selector de arriba; hay un botón "Copiar semana
+  anterior" para repetir la semana pasada y luego ajustar lo que quieras.
+  Hoy, Semana y Reporte siempre usan la semana actual del programa. El
+  programa empieza en la fecha de inicio (se cambia en Reporte); la semana 1
+  empieza en esa fecha y cada semana dura 7 días. Si tenías el programa de
+  12 meses, tus planes se pasan solos a las 52 semanas.
+- Series con repeticiones y peso por serie (v5): cada serie de un ejercicio
+  tiene sus propias repeticiones y su propio peso. En Plan cada serie se
+  edita en su fila (Reps y Peso) y hay un botón "Añadir serie" para agregar
+  más (los ejercicios nuevos empiezan con una sola serie); en Hoy cada serie
+  tiene sus repeticiones editables y su control de peso, también con botón
+  "Añadir serie". En Running cada ejercicio tiene una sola serie (minutos y
+  distancia). La imagen para compartir muestra el desglose, por ejemplo
+  "4 series × 10 · 40×2, 35×1, 30×1 kg" o "10×40 ×2, 8×35, 6×30 kg" cuando
+  también cambian las repeticiones. El progreso sigue registrando la serie
+  más pesada. Si tenías ejercicios viejos, se pasan solos a este formato
+  sin perder series.
+- Reporte: ahora muestra el avance semana por semana (52 tarjetas con rango
+  de fechas, ejercicios completados, porcentaje por deporte y km corridos)
+  y el total del programa.
+
+CAMBIOS ANTERIORES (revisado por Mica, 7 dic 2026)
 - Tema verde olivo con dinosaurios: toda la app ahora es verde olivo (claro y
   oscuro), Gym es 🦖, Running es 🦕 y Funcional es 🦴.
+- Timer con tres modos: Intervalos, EMOM y Tabata (20 seg de trabajo y 10 de
+  descanso por ronda, 8 rondas por defecto, hasta 10).
+- Compartir el programa de hoy como imagen: en Hoy hay un botón que genera
+  una imagen con la fecha, el deporte, los ejercicios con series, repeticiones
+  y peso, y el enlace de la app; en el teléfono abre para compartirla directo
+  (WhatsApp, etc.) y si no, la descarga como programa-hoy.png.
 - Mis datos (en Personas): Exportar guarda una copia de todas las personas,
   planes y progreso en un archivo; Importar carga esa copia en otro
   dispositivo o navegador.
-- Programa de 12 meses: cada mes tiene su propio plan semanal (Gym, Running y
-  Funcional), que se repite todas las semanas de ese mes. En Plan elige el mes
-  con el selector de arriba para editarlo; Hoy y Semana siempre usan el mes
-  actual del programa. El programa empieza el día que abres esta versión por
-  primera vez; la fecha se puede cambiar en la pestaña Reporte.
-- Reporte: nueva pestaña con el avance mes por mes (ejercicios completados,
+- Programa de 52 semanas (antes 12 meses, ver arriba): cada semana tiene su
+  propio plan semanal (Gym, Running y Funcional), que se edita semana por
+  semana en Plan; Hoy y Semana siempre usan la semana actual del programa.
+  El programa empieza el día que abres esta versión por primera vez; la
+  fecha se puede cambiar en la pestaña Reporte.
+- Reporte: pestaña con el avance semana por semana (ejercicios completados,
   porcentaje por deporte y km corridos) y el total del programa.
 - Personas: nueva pestaña para añadir a las personas que entrenas. Cada una
   tiene su propio plan, ejercicios y progreso, independientes de los demás.
