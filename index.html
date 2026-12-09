@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis entrenos</title>
-<!-- v5: series con reps y peso + verde esmeralda -->
+<!-- v5.1: 1 serie por defecto + botón Añadir serie -->
 <style>
 :root{--bg:#000000;--card:#121712;--ink:#eef2ee;--mute:#8fa08f;--line:#232b23;--acc:#10b981;--accink:#000000;--soft:#0e2a18;--warn:#e58a5e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -71,12 +71,12 @@ var uid=function(){return Math.random().toString(36).slice(2,9)};
 var ex=function(n,s,r,w){var a=[];for(var i=0;i<s;i++)a.push({reps:r,w:w});return{id:uid(),name:n,sets:s,reps:r,w:w,series:a}};
 var D=function(t,x){return{title:t,ex:x||[]}};
 function defaults(){return{sport:'gym',plans:{
-gym:{1:D('Pierna y glúteo',[ex('Sentadilla',4,10,40),ex('Peso muerto rumano',3,10,35),ex('Hip thrust',4,12,50)]),
-2:D('Empuje',[ex('Press de banca',4,8,30),ex('Press de hombro',3,10,12),ex('Extensión de tríceps',3,12,15)]),
-3:D('Descanso'),4:D('Pierna y core',[ex('Prensa',4,12,80),ex('Zancadas',3,10,10)]),
-5:D('Tirón',[ex('Jalón al pecho',4,10,35),ex('Remo con mancuerna',3,10,14),ex('Curl de bíceps',3,12,8)]),6:D('Descanso'),0:D('Descanso')},
+gym:{1:D('Pierna y glúteo',[ex('Sentadilla',1,10,40),ex('Peso muerto rumano',1,10,35),ex('Hip thrust',1,12,50)]),
+2:D('Empuje',[ex('Press de banca',1,8,30),ex('Press de hombro',1,10,12),ex('Extensión de tríceps',1,12,15)]),
+3:D('Descanso'),4:D('Pierna y core',[ex('Prensa',1,12,80),ex('Zancadas',1,10,10)]),
+5:D('Tirón',[ex('Jalón al pecho',1,10,35),ex('Remo con mancuerna',1,10,14),ex('Curl de bíceps',1,12,8)]),6:D('Descanso'),0:D('Descanso')},
 run:{1:D('Descanso'),2:D('Rodaje suave',[ex('Rodaje',1,30,5)]),3:D('Descanso'),4:D('Intervalos',[ex('Series de 400 m',1,25,4)]),5:D('Descanso'),6:D('Fondo',[ex('Carrera larga',1,50,8)]),0:D('Descanso')},
-func:{1:D('Descanso'),2:D('Descanso'),3:D('Circuito full body',[ex('Burpees',3,12,0),ex('Kettlebell swing',4,15,12),ex('Remo en TRX',3,12,0)]),4:D('Descanso'),5:D('Descanso'),6:D('Core y fuerza',[ex('Plancha lateral (seg)',3,30,0),ex('Sentadilla goblet',3,12,10)]),0:D('Descanso')}
+func:{1:D('Descanso'),2:D('Descanso'),3:D('Circuito full body',[ex('Burpees',1,12,0),ex('Kettlebell swing',1,15,12),ex('Remo en TRX',1,12,0)]),4:D('Descanso'),5:D('Descanso'),6:D('Core y fuerza',[ex('Plancha lateral (seg)',1,30,0),ex('Sentadilla goblet',1,12,10)]),0:D('Descanso')}
 },log:[],done:{}}}
 var DB;try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){DB=null}
 if(DB&&DB.plan&&!DB.plans){var df0=defaults();DB.plans={gym:DB.plan,run:df0.plans.run,func:df0.plans.func};delete DB.plan}
@@ -109,6 +109,7 @@ function tpl(sp,d,w){return wplans(w)[sp][d]}
 function wlabel(w){var a=wStart(pstart(),w),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);return 'Semana '+(w+1)+' · '+fmt(a)+' – '+fmt(b)}
 function copyPrevWeek(){if(editWeek<1)return false;S.prog.weeks[editWeek].plans=JSON.parse(JSON.stringify(S.prog.weeks[editWeek-1].plans));save();return true}
 DB.profiles.forEach(function(p){if(DB.data[p.id])ensureProg(DB.data[p.id])});
+if(DB.v!==3)migrateOneSeries();
 var editWeek=curW();
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var fmt=function(d){return d.toLocaleDateString('es-MX',{day:'numeric',month:'short'})};
@@ -118,6 +119,8 @@ function lastLog(name){for(var i=S.log.length-1;i>=0;i--){var l=S.log[i];if(l.na
 function normEx(e,sp){if(!e)return;if(!Array.isArray(e.series)){var n=Math.max(1,parseInt(e.sets)||1),r=Math.max(1,parseInt(e.reps)||1);e.series=[];for(var i=0;i<n;i++){var w=(Array.isArray(e.ws)&&typeof e.ws[i]==='number')?e.ws[i]:(typeof e.w==='number'?e.w:0);e.series.push({reps:r,w:Math.max(0,w)})}}if(sp==='run'&&e.series.length>1)e.series.length=1;e.series.forEach(function(s){s.reps=Math.max(1,parseInt(s.reps)||1);s.w=Math.max(0,parseFloat(s.w)||0)});if(!e.series.length)e.series=[{reps:Math.max(1,parseInt(e.reps)||1),w:Math.max(0,parseFloat(e.w)||0)}];e.sets=e.series.length;e.reps=e.series[0].reps;e.w=Math.max.apply(null,e.series.map(function(s){return s.w}))}
 function normPlans(pl){SK.forEach(function(s){for(var d in pl[s]){var day=pl[s][d];if(day&&day.ex)day.ex.forEach(function(x){normEx(x,s)})}})}
 function normWeeks(ws){ws.forEach(function(wk){normPlans(wk.plans)})}
+function oneSeries(pl){if(!pl)return;SK.forEach(function(s){for(var d in pl[s]){var day=pl[s][d];if(day&&day.ex)day.ex.forEach(function(x){normEx(x,s);if(x.series.length>1){x.series.length=1;normEx(x,s)}})}})}
+function migrateOneSeries(){DB.profiles.forEach(function(p){var d=DB.data[p.id];if(!d)return;oneSeries(d.plans);if(d.prog&&d.prog.weeks)d.prog.weeks.forEach(function(wk){oneSeries(wk.plans)});if(d.prog&&d.prog.months)d.prog.months.forEach(function(m){oneSeries(m.plans)})});DB.v=3;save()}
 function logW(e){var l=S.log.filter(function(x){return x.date===today&&x.name===e.name&&(x.sport||'gym')===S.sport})[0];if(l)l.w=e.w;else S.log.push({date:today,name:e.name,w:e.w,sport:S.sport})}
 function setW(e,w){setSeriesW(e,0,w)}
 function setSeriesW(e,i,w){normEx(e);i=Math.max(0,Math.min(i,e.series.length-1));e.series[i].w=Math.max(0,Math.round(w*10)/10);normEx(e);logW(e)}
@@ -249,7 +252,7 @@ Object.keys(by).sort().reverse().forEach(function(dt){h+='<div class="hd">'+new 
 by[dt].forEach(function(l){h+='<div class="row" style="padding:4px 0"><div class="grow">'+esc(l.name)+'</div><b>'+l.w+' '+c.u+'</b></div>'});h+='</div>'});
 return h}
 function weekStats(d){ensureProg(d);var tot=0,dn=0;var mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-((dow+6)%7));for(var i=0;i<7;i++){var dt=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),iso=isoOf(dt),x=dt.getDay(),list=d.done[iso]||[],w=widxOf(dt,d.prog.start);SK.forEach(function(s){var e=d.prog.weeks[w].plans[s][x].ex;tot+=e.length;dn+=e.filter(function(y){return list.indexOf(y.id)>-1}).length})}return{done:dn,total:tot}}
-function importData(d){if(!d||!Array.isArray(d.profiles)||!d.profiles.length||!d.data)return false;for(var i=0;i<d.profiles.length;i++){var p=d.profiles[i];if(!p.id||!d.data[p.id]||!d.data[p.id].plans)return false}DB=d;if(!DB.data[DB.activeId])DB.activeId=DB.profiles[0].id;S=DB.data[DB.activeId];DB.profiles.forEach(function(p){if(DB.data[p.id])ensureProg(DB.data[p.id])});save();editWeek=curW();return true}
+function importData(d){if(!d||!Array.isArray(d.profiles)||!d.profiles.length||!d.data)return false;for(var i=0;i<d.profiles.length;i++){var p=d.profiles[i];if(!p.id||!d.data[p.id]||!d.data[p.id].plans)return false}DB=d;if(!DB.data[DB.activeId])DB.activeId=DB.profiles[0].id;S=DB.data[DB.activeId];DB.profiles.forEach(function(p){if(DB.data[p.id])ensureProg(DB.data[p.id])});migrateOneSeries();save();editWeek=curW();return true}
 function impMsg(t){var el=document.getElementById('impmsg');if(el)el.textContent=t}
 function vPers(){
 var h='<h1>Personas</h1><p class="sub">Cada persona tiene su propio plan y progreso. Toca Ver para abrir sus entrenos.</p>';

@@ -24,6 +24,11 @@ El funcionamiento sin conexión se activa después de abrir la URL publicada al 
 una vez con internet. En iOS, la instalación se hace desde Safari.
 
 CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 8 dic 2026)
+- Una sola serie por defecto (v5.1): cada ejercicio muestra una sola serie
+  al principio, con el botón "Añadir serie" para agregar más. Si tenías
+  ejercicios con varias series, quedan con la primera serie (sus
+  repeticiones y su peso) una sola vez al abrir esta versión; después
+  puedes volver a añadir series con el botón y ya no se recortan.
 - Fondo negro con verde cool (v4.1): la app ahora siempre es de fondo negro con verde brillante, sin importar el modo claro u oscuro del teléfono. La imagen para compartir también es negra con verde brillante.
 - Verde esmeralda (menos brillante): el acento verde ahora es esmeralda en vez de verde neón, combina mejor con el fondo negro.
 - Tema verde y negro (v4): la app ya no es verde olivo con dinosaurios; ahora es verde y negro, estilo pro para entrenar: fondo claro con verde intenso, modo oscuro negro con verde brillante, títulos en letra moderna, y Gym, Running y Funcional sin emojis. La imagen para compartir también es negra y verde, y los iconos son una mancuerna verde sobre negro.
@@ -45,8 +50,8 @@ CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 8 dic 2026)
   distancia). La imagen para compartir muestra el desglose, por ejemplo
   "4 series × 10 · 40×2, 35×1, 30×1 kg" o "10×40 ×2, 8×35, 6×30 kg" cuando
   también cambian las repeticiones. El progreso sigue registrando la serie
-  más pesada. Si tenías ejercicios viejos, se pasan solos a este formato
-  sin perder series.
+  más pesada. Si tenías ejercicios viejos, se pasan solos a este formato;
+  en v5.1 quedan con su primera serie (ver arriba).
 - Reporte: ahora muestra el avance semana por semana (52 tarjetas con rango
   de fechas, ejercicios completados, porcentaje por deporte y km corridos)
   y el total del programa.
