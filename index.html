@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis entrenos</title>
-<!-- v4: tema verde y negro, sin dinosaurios -->
+<!-- v4.1: fondo negro con verde cool -->
 <style>
-:root{--bg:#f5f7f5;--card:#ffffff;--ink:#0e120e;--mute:#5b655b;--line:#dbe2db;--acc:#16a34a;--accink:#fff;--soft:#dcf2e3;--warn:#b4532a;
+:root{--bg:#000000;--card:#121712;--ink:#eef2ee;--mute:#8fa08f;--line:#232b23;--acc:#00e676;--accink:#000000;--soft:#0e2a18;--warn:#e58a5e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e0b;--card:#151a15;--ink:#eef2ee;--mute:#8fa08f;--line:#263026;--acc:#4ade80;--accink:#0b0e0b;--soft:#16241a;--warn:#e58a5e}}
-:root[data-theme="dark"]{--bg:#0b0e0b;--card:#151a15;--ink:#eef2ee;--mute:#8fa08f;--line:#263026;--acc:#4ade80;--accink:#0b0e0b;--soft:#16241a;--warn:#e58a5e}
+
+
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;max-width:560px;margin-inline:auto;padding:16px 14px 90px}
@@ -50,7 +50,7 @@ input.t,input.n{width:100%;height:42px;border:1px solid var(--line);border-radiu
 .gl{stroke:var(--line);stroke-width:1}.big{font:800 34px/1 system-ui,"Segoe UI",sans-serif;color:var(--acc)}.tx{fill:var(--mute);font-size:10px}.ln{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}.dt{fill:var(--acc)}
 </style>
 
-<meta name="theme-color" content="#0b0e0b">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mis entrenos">
@@ -155,12 +155,12 @@ var H=190+70+70+66+40+(rows?rows*140:90)+120;
 var cv=document.createElement('canvas');cv.width=W;cv.height=H;
 var g=cv.getContext('2d');
 g.fillStyle='#0e110e';g.fillRect(0,0,W,H);
-g.fillStyle='#16a34a';g.fillRect(0,0,W,190);
-g.fillStyle='#fff';g.font='800 54px system-ui, sans-serif';g.fillText('Mis Entrenos',P,92);
-g.font='28px system-ui, sans-serif';g.fillStyle='#d1fae0';g.fillText(info.date,P,146);
+g.fillStyle='#00e676';g.fillRect(0,0,W,190);
+g.fillStyle='#000';g.font='800 54px system-ui, sans-serif';g.fillText('Mis Entrenos',P,92);
+g.font='28px system-ui, sans-serif';g.fillStyle='#063d1f';g.fillText(info.date,P,146);
 var y=262;
 g.fillStyle='#f2f2f2';g.font='800 46px system-ui, sans-serif';g.fillText(fitTxt(g,info.person,W-2*P),P,y);y+=70;
-g.fillStyle='#4ade80';g.font='800 40px system-ui, sans-serif';g.fillText(fitTxt(g,info.sport+' · '+info.title,W-2*P),P,y);y+=66;
+g.fillStyle='#00e676';g.font='800 40px system-ui, sans-serif';g.fillText(fitTxt(g,info.sport+' · '+info.title,W-2*P),P,y);y+=66;
 g.fillStyle='#263026';g.fillRect(P,y,W-2*P,3);y+=52;
 if(!rows){g.fillStyle='#a8b0a8';g.font='40px system-ui, sans-serif';g.fillText('Hoy toca descanso',P,y+40)}
 info.ex.forEach(function(e,i){
