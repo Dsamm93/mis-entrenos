@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis entrenos</title>
-<!-- v3.1: programa de 52 semanas + peso por serie opcional -->
+<!-- v4: tema verde y negro, sin dinosaurios -->
 <style>
-:root{--bg:#f4f2e9;--card:#fffdf5;--ink:#2e2f23;--mute:#6f7261;--line:#dcd8c3;--acc:#5a6e2f;--accink:#fff;--soft:#e6e8d2;--warn:#b4532a;
+:root{--bg:#f5f7f5;--card:#ffffff;--ink:#0e120e;--mute:#5b655b;--line:#dbe2db;--acc:#16a34a;--accink:#fff;--soft:#dcf2e3;--warn:#b4532a;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e2118;--card:#262a1e;--ink:#eef0e2;--mute:#9aa08a;--line:#3a4030;--acc:#a3b86b;--accink:#1e2118;--soft:#2f3524;--warn:#e58a5e}}
-:root[data-theme="dark"]{--bg:#1e2118;--card:#262a1e;--ink:#eef0e2;--mute:#9aa08a;--line:#3a4030;--acc:#a3b86b;--accink:#1e2118;--soft:#2f3524;--warn:#e58a5e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0e0b;--card:#151a15;--ink:#eef2ee;--mute:#8fa08f;--line:#263026;--acc:#4ade80;--accink:#0b0e0b;--soft:#16241a;--warn:#e58a5e}}
+:root[data-theme="dark"]{--bg:#0b0e0b;--card:#151a15;--ink:#eef2ee;--mute:#8fa08f;--line:#263026;--acc:#4ade80;--accink:#0b0e0b;--soft:#16241a;--warn:#e58a5e}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Trebuchet MS","Segoe UI",system-ui,sans-serif;max-width:560px;margin-inline:auto;padding:16px 14px 90px}
-h1{font:700 26px/1.15 Georgia,"Times New Roman",serif;margin:0;text-transform:capitalize}
+h1{font:800 26px/1.15 system-ui,"Segoe UI",sans-serif;margin:0;text-transform:capitalize}
 .sub{color:var(--mute);margin:2px 0 14px}
 .badge{display:inline-block;background:var(--soft);color:var(--acc);padding:3px 10px;border-radius:99px;font-weight:600;font-size:14px;margin-bottom:8px}
 .bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 14px}
@@ -47,10 +47,10 @@ input.t,input.n{width:100%;height:42px;border:1px solid var(--line);border-radiu
 .cnt{font-size:12px;opacity:.8;margin-left:3px}
 .days.sp button{font-size:14px}
 .sel{width:100%;height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:0 10px;font-size:16px;margin-bottom:10px}
-.gl{stroke:var(--line);stroke-width:1}.big{font:700 34px/1 Georgia,serif;color:var(--acc)}.tx{fill:var(--mute);font-size:10px}.ln{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}.dt{fill:var(--acc)}
+.gl{stroke:var(--line);stroke-width:1}.big{font:800 34px/1 system-ui,"Segoe UI",sans-serif;color:var(--acc)}.tx{fill:var(--mute);font-size:10px}.ln{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round}.dt{fill:var(--acc)}
 </style>
 
-<meta name="theme-color" content="#5a6e2f">
+<meta name="theme-color" content="#0b0e0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Mis entrenos">
@@ -63,9 +63,9 @@ input.t,input.n{width:100%;height:42px;border:1px solid var(--line);border-radiu
 <script>
 var KEY='entrenos_v1',DN=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],DS=['D','L','Ma','Mi','J','V','S'];
 var SP={
-gym:{n:'🦖 Gym',l:{sets:'Series',reps:'Reps',w:'Peso kg'},f:['sets','reps'],u:'kg',st:2.5,sum:function(e){return e.sets+' series × '+e.reps}},
-run:{n:'🦕 Running',l:{reps:'Minutos',w:'Distancia km'},f:['reps'],u:'km',st:0.5,sum:function(e){return e.reps+' min'}},
-func:{n:'🦴 Funcional',l:{sets:'Rondas',reps:'Reps o seg',w:'Carga kg'},f:['sets','reps'],u:'kg',st:1,sum:function(e){return e.sets+' rondas × '+e.reps}}};
+gym:{n:'Gym',l:{sets:'Series',reps:'Reps',w:'Peso kg'},f:['sets','reps'],u:'kg',st:2.5,sum:function(e){return e.sets+' series × '+e.reps}},
+run:{n:'Running',l:{reps:'Minutos',w:'Distancia km'},f:['reps'],u:'km',st:0.5,sum:function(e){return e.reps+' min'}},
+func:{n:'Funcional',l:{sets:'Rondas',reps:'Reps o seg',w:'Carga kg'},f:['sets','reps'],u:'kg',st:1,sum:function(e){return e.sets+' rondas × '+e.reps}}};
 var SK=['gym','run','func'];
 var uid=function(){return Math.random().toString(36).slice(2,9)};
 var ex=function(n,s,r,w){var a=[];for(var i=0;i<s;i++)a.push(w);return{id:uid(),name:n,sets:s,reps:r,w:w,ws:a,ps:false}};
@@ -130,7 +130,7 @@ function find(id){var d=plan(tab==='hoy'?dow:editDay);for(var i=0;i<d.ex.length;
 function chips(cnt){return'<div class="days sp">'+SK.map(function(k){var n=cnt?tpl(k,dow,tab==='plan'?editWeek:curW()).ex.length:0;return'<button class="'+(k===S.sport?'on':'')+'" data-a="sport" data-s="'+k+'">'+SP[k].n+(n?'<span class="cnt">'+n+'</span>':'')+'</button>'}).join('')+'</div>'}
 function vHoy(){
 var c=cfg(),d=plan(dow),dn=S.done[today]||[],n=d.ex.length,k=d.ex.filter(function(e){return dn.indexOf(e.id)>-1}).length;
-var h='<span class="badge">🦕 Hoy toca</span><h1>'+DN[dow]+' '+now.getDate()+'</h1><p class="sub">'+(pname()==='Yo'?'':esc(pname())+' · ')+now.toLocaleDateString('es-MX',{month:'long',year:'numeric'})+'</p>'+chips(true)+'<p class="sub" style="margin-top:-2px">'+c.n+' · '+esc(d.title)+'</p>';
+var h='<span class="badge">Hoy toca</span><h1>'+DN[dow]+' '+now.getDate()+'</h1><p class="sub">'+(pname()==='Yo'?'':esc(pname())+' · ')+now.toLocaleDateString('es-MX',{month:'long',year:'numeric'})+'</p>'+chips(true)+'<p class="sub" style="margin-top:-2px">'+c.n+' · '+esc(d.title)+'</p>';
 if(!n)return h+'<div class="empty">Hoy no hay '+c.n.toLowerCase()+' en tu plan.<br>Agrega ejercicios en la pestaña Plan.</div><div style="margin-top:12px"><button class="btn p" style="width:100%;height:48px" data-a="share">📷 Compartir el programa de hoy como imagen</button></div>';
 h+='<div class="meta">'+k+' de '+n+' listos</div><div class="bar"><i style="width:'+(100*k/n)+'%"></i></div>';
 d.ex.forEach(function(e){normEx(e);var ok=dn.indexOf(e.id)>-1,l=lastLog(e.name);
@@ -154,21 +154,21 @@ var info=hoyImg(),W=1080,P=64,rows=info.ex.length;
 var H=190+70+70+66+40+(rows?rows*140:90)+120;
 var cv=document.createElement('canvas');cv.width=W;cv.height=H;
 var g=cv.getContext('2d');
-g.fillStyle='#f4f2e9';g.fillRect(0,0,W,H);
-g.fillStyle='#5a6e2f';g.fillRect(0,0,W,190);
-g.fillStyle='#fff';g.font='700 54px Georgia, serif';g.fillText('🦖 Mis Entrenos',P,92);
-g.font='28px system-ui, sans-serif';g.fillStyle='#e6e8d2';g.fillText(info.date,P,146);
+g.fillStyle='#0e110e';g.fillRect(0,0,W,H);
+g.fillStyle='#16a34a';g.fillRect(0,0,W,190);
+g.fillStyle='#fff';g.font='800 54px system-ui, sans-serif';g.fillText('Mis Entrenos',P,92);
+g.font='28px system-ui, sans-serif';g.fillStyle='#d1fae0';g.fillText(info.date,P,146);
 var y=262;
-g.fillStyle='#2e2f23';g.font='700 46px Georgia, serif';g.fillText(fitTxt(g,info.person,W-2*P),P,y);y+=70;
-g.fillStyle='#5a6e2f';g.font='700 40px Georgia, serif';g.fillText(fitTxt(g,info.sport+' · '+info.title,W-2*P),P,y);y+=66;
-g.fillStyle='#dcd8c3';g.fillRect(P,y,W-2*P,3);y+=52;
-if(!rows){g.fillStyle='#6f7261';g.font='40px Georgia, serif';g.fillText('Hoy toca descanso 🦕',P,y+40)}
+g.fillStyle='#f2f2f2';g.font='800 46px system-ui, sans-serif';g.fillText(fitTxt(g,info.person,W-2*P),P,y);y+=70;
+g.fillStyle='#4ade80';g.font='800 40px system-ui, sans-serif';g.fillText(fitTxt(g,info.sport+' · '+info.title,W-2*P),P,y);y+=66;
+g.fillStyle='#263026';g.fillRect(P,y,W-2*P,3);y+=52;
+if(!rows){g.fillStyle='#a8b0a8';g.font='40px system-ui, sans-serif';g.fillText('Hoy toca descanso',P,y+40)}
 info.ex.forEach(function(e,i){
-g.fillStyle='#fffdf5';rr(g,P,y,W-2*P,120,24);g.fill();
-g.fillStyle='#2e2f23';g.font='700 38px Georgia, serif';g.fillText(fitTxt(g,(i+1)+'. '+e.name,W-2*P-64),P+32,y+52);
-g.fillStyle='#6f7261';g.font='32px system-ui, sans-serif';g.fillText(e.detail,P+32,y+96);
+g.fillStyle='#1a201a';rr(g,P,y,W-2*P,120,24);g.fill();
+g.fillStyle='#f2f2f2';g.font='800 38px system-ui, sans-serif';g.fillText(fitTxt(g,(i+1)+'. '+e.name,W-2*P-64),P+32,y+52);
+g.fillStyle='#a8b0a8';g.font='32px system-ui, sans-serif';g.fillText(e.detail,P+32,y+96);
 y+=140});
-g.fillStyle='#6f7261';g.font='28px system-ui, sans-serif';
+g.fillStyle='#8a938a';g.font='28px system-ui, sans-serif';
 g.fillText('dsamm93.github.io/mis-entrenos',P,H-52);
 cv.toBlob(function(b){
 if(!b)return;
@@ -238,7 +238,7 @@ function weekStats(d){ensureProg(d);var tot=0,dn=0;var mon=new Date(now.getFullY
 function importData(d){if(!d||!Array.isArray(d.profiles)||!d.profiles.length||!d.data)return false;for(var i=0;i<d.profiles.length;i++){var p=d.profiles[i];if(!p.id||!d.data[p.id]||!d.data[p.id].plans)return false}DB=d;if(!DB.data[DB.activeId])DB.activeId=DB.profiles[0].id;S=DB.data[DB.activeId];DB.profiles.forEach(function(p){if(DB.data[p.id])ensureProg(DB.data[p.id])});save();editWeek=curW();return true}
 function impMsg(t){var el=document.getElementById('impmsg');if(el)el.textContent=t}
 function vPers(){
-var h='<h1>Personas 🦖</h1><p class="sub">Cada persona tiene su propio plan y progreso. Toca Ver para abrir sus entrenos.</p>';
+var h='<h1>Personas</h1><p class="sub">Cada persona tiene su propio plan y progreso. Toca Ver para abrir sus entrenos.</p>';
 DB.profiles.forEach(function(p){var d=DB.data[p.id],w=weekStats(d),pc=w.total?Math.round(100*w.done/w.total):0;
 h+='<div class="card'+(p.id===DB.activeId?' ok':'')+'"><div class="row"><div class="grow"><div class="nm">'+esc(p.name)+(p.id===DB.activeId?' · activa':'')+'</div><div class="meta">Esta semana: '+w.done+'/'+w.total+' ejercicios · '+pc+'%</div></div><button class="btn p" data-a="pers" data-id="'+p.id+'">Ver</button></div><div class="f"><input class="n" value="'+esc(p.name)+'" data-f="pname" data-id="'+p.id+'" aria-label="Nombre de la persona">'+(DB.profiles.length>1?'<button class="btn d" data-a="delp" data-id="'+p.id+'">Quitar</button>':'')+'</div></div>'});
 return h+'<div class="card"><div class="nm">Agregar persona</div><div class="f"><input class="n" id="newp" placeholder="Nombre" aria-label="Nombre de la persona"></div><button class="btn p" style="width:100%;height:46px;margin-top:8px" data-a="addp">Agregar persona</button></div><div class="card"><div class="nm">Mis datos</div><p class="meta">Guarda una copia de todas las personas, planes y progreso, o carga una copia en otro dispositivo.</p><div style="display:flex;gap:8px"><button class="btn p" style="flex:1;height:46px" data-a="export">Exportar</button><label class="btn" style="flex:1;height:46px;line-height:44px;text-align:center;cursor:pointer">Importar<input type="file" accept=".json,application/json" data-f="import" style="display:none"></label></div><div class="meta" id="impmsg"></div></div>'}
@@ -269,11 +269,11 @@ function mm(s){return Math.floor(s/60)+':'+pad(s%60)}
 function updTimer(){var el=document.getElementById('tdisp');if(!el){tStop();return}el.innerHTML=tDisp()}
 function tDisp(){
 if(TM.mode==='int'){var pc=TM.done?100:Math.round(100*(TM.idx-1+(TM.phase==='rest'?1:0))/TM.total);
-return '<div class="meta">'+(TM.done?'Terminado':(TM.phase==='work'?'Trabajo':'Descanso')+' · Intervalo '+TM.idx+' de '+TM.total)+'</div><div style="font:700 56px/1.1 Georgia,serif;color:var(--acc)">'+mm(Math.max(0,TM.remain))+'</div><div class="bar"><i style="width:'+pc+'%"></i></div>'}
+return '<div class="meta">'+(TM.done?'Terminado':(TM.phase==='work'?'Trabajo':'Descanso')+' · Intervalo '+TM.idx+' de '+TM.total)+'</div><div style="font:800 56px/1.1 system-ui,"Segoe UI",sans-serif;color:var(--acc)">'+mm(Math.max(0,TM.remain))+'</div><div class="bar"><i style="width:'+pc+'%"></i></div>'}
 if(TM.mode==='tabata'){var pc3=TM.done?100:Math.round(100*(TM.tidx-1+(TM.tphase==='rest'?1:0))/TM.trounds);
-return '<div class="meta">'+(TM.done?'Terminado':(TM.tphase==='work'?'Trabajo':'Descanso')+' · Ronda '+TM.tidx+' de '+TM.trounds)+'</div><div style="font:700 56px/1.1 Georgia,serif;color:var(--acc)">'+mm(Math.max(0,TM.tremain))+'</div><div class="bar"><i style="width:'+pc3+'%"></i></div>'}
+return '<div class="meta">'+(TM.done?'Terminado':(TM.tphase==='work'?'Trabajo':'Descanso')+' · Ronda '+TM.tidx+' de '+TM.trounds)+'</div><div style="font:800 56px/1.1 system-ui,"Segoe UI",sans-serif;color:var(--acc)">'+mm(Math.max(0,TM.tremain))+'</div><div class="bar"><i style="width:'+pc3+'%"></i></div>'}
 var pc2=TM.done?100:Math.round(100*(TM.eidx-1)/TM.emin);
-return '<div class="meta">'+(TM.done?'Terminado':'Minuto '+TM.eidx+' de '+TM.emin)+'</div><div style="font:700 56px/1.1 Georgia,serif;color:var(--acc)">'+mm(Math.max(0,TM.eremain))+'</div><div class="bar"><i style="width:'+pc2+'%"></i></div>'}
+return '<div class="meta">'+(TM.done?'Terminado':'Minuto '+TM.eidx+' de '+TM.emin)+'</div><div style="font:800 56px/1.1 system-ui,"Segoe UI",sans-serif;color:var(--acc)">'+mm(Math.max(0,TM.eremain))+'</div><div class="bar"><i style="width:'+pc2+'%"></i></div>'}
 function vTimer(){
 var h='<h1>Timer</h1><p class="sub">Intervalos, EMOM y Tabata para tus sesiones.</p><div class="days"><button class="'+(TM.mode==='int'?'on':'')+'" data-a="tmode" data-m="int">Intervalos</button><button class="'+(TM.mode==='emom'?'on':'')+'" data-a="tmode" data-m="emom">EMOM</button><button class="'+(TM.mode==='tabata'?'on':'')+'" data-a="tmode" data-m="tabata">Tabata</button></div>';
 if(TM.mode==='int'){h+='<div class="card"><div class="f"><label>Intervalos (1–10)<input class="n" type="number" min="1" max="10" value="'+TM.total+'" data-f="tint"></label><label>Trabajo (seg)<input class="n" type="number" min="5" max="600" step="5" value="'+TM.work+'" data-f="twork"></label><label>Descanso (seg)<input class="n" type="number" min="5" max="600" step="5" value="'+TM.rest+'" data-f="trest"></label></div><p class="meta">Suena una señal en cada cambio y tres al terminar.</p></div>'}
