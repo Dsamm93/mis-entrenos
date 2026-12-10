@@ -24,6 +24,14 @@ El funcionamiento sin conexión se activa después de abrir la URL publicada al 
 una vez con internet. En iOS, la instalación se hace desde Safari.
 
 CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 10 dic 2026)
+- Tema negro con amarillo (v5.5): toda la app ahora es fondo negro con
+  acento amarillo #facc15 (antes verde esmeralda): botones, barra de
+  progreso, palomita, pestañas y la imagen para compartir. El icono de
+  la app también es ahora una mancuerna amarilla sobre negro.
+- Inicio con 1 serie (v5.5): al abrir la app, todos los ejercicios
+  vuelven a tener 1 serie, como en la foto: control "Series − 1 +", una
+  sola fila de repeticiones y peso, y el botón "Añadir serie". Si
+  quieres más series, súbelas con el + o con "Añadir serie".
 - Peso 0 no se muestra (v5.4): cuando una serie no tiene peso (por
   ejemplo, ejercicios con el propio cuerpo como Burpees), el 0 ya no
   aparece en el resumen del ejercicio, ni en el peso anterior, ni en el

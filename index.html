@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis entrenos</title>
-<!-- v5.4: peso 0 no se muestra (detalle, antes, inputs) -->
+<!-- v5.5: tema negro con amarillo + inicio con 1 serie -->
 <style>
-:root{--bg:#000000;--card:#121712;--ink:#eef2ee;--mute:#8fa08f;--line:#232b23;--acc:#10b981;--accink:#000000;--soft:#0e2a18;--warn:#e58a5e;
+:root{--bg:#000000;--card:#161616;--ink:#f2f2f2;--mute:#9a9a9a;--line:#262626;--acc:#facc15;--accink:#000000;--soft:#2b2505;--warn:#e58a5e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 
 
@@ -109,7 +109,7 @@ function tpl(sp,d,w){return wplans(w)[sp][d]}
 function wlabel(w){var a=wStart(pstart(),w),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+6);return 'Semana '+(w+1)+' · '+fmt(a)+' – '+fmt(b)}
 function copyPrevWeek(){if(editWeek<1)return false;S.prog.weeks[editWeek].plans=JSON.parse(JSON.stringify(S.prog.weeks[editWeek-1].plans));save();return true}
 DB.profiles.forEach(function(p){if(DB.data[p.id])ensureProg(DB.data[p.id])});
-if(DB.v!==3)migrateOneSeries();
+if(DB.v!==4)migrateOneSeries();
 var editWeek=curW();
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var fmt=function(d){return d.toLocaleDateString('es-MX',{day:'numeric',month:'short'})};
@@ -120,7 +120,7 @@ function normEx(e,sp){if(!e)return;if(!Array.isArray(e.series)){var n=Math.max(1
 function normPlans(pl){SK.forEach(function(s){for(var d in pl[s]){var day=pl[s][d];if(day&&day.ex)day.ex.forEach(function(x){normEx(x,s)})}})}
 function normWeeks(ws){ws.forEach(function(wk){normPlans(wk.plans)})}
 function oneSeries(pl){if(!pl)return;SK.forEach(function(s){for(var d in pl[s]){var day=pl[s][d];if(day&&day.ex)day.ex.forEach(function(x){normEx(x,s);if(x.series.length>1){x.series.length=1;normEx(x,s)}})}})}
-function migrateOneSeries(){DB.profiles.forEach(function(p){var d=DB.data[p.id];if(!d)return;oneSeries(d.plans);if(d.prog&&d.prog.weeks)d.prog.weeks.forEach(function(wk){oneSeries(wk.plans)});if(d.prog&&d.prog.months)d.prog.months.forEach(function(m){oneSeries(m.plans)})});DB.v=3;save()}
+function migrateOneSeries(){DB.profiles.forEach(function(p){var d=DB.data[p.id];if(!d)return;oneSeries(d.plans);if(d.prog&&d.prog.weeks)d.prog.weeks.forEach(function(wk){oneSeries(wk.plans)});if(d.prog&&d.prog.months)d.prog.months.forEach(function(m){oneSeries(m.plans)})});DB.v=4;save()}
 function logW(e){var l=S.log.filter(function(x){return x.date===today&&x.name===e.name&&(x.sport||'gym')===S.sport})[0];if(l)l.w=e.w;else S.log.push({date:today,name:e.name,w:e.w,sport:S.sport})}
 function setW(e,w){setSeriesW(e,0,w)}
 function setSeriesW(e,i,w){normEx(e);i=Math.max(0,Math.min(i,e.series.length-1));e.series[i].w=Math.max(0,Math.round(w*10)/10);normEx(e);logW(e)}
@@ -167,21 +167,21 @@ var info=hoyImg(),W=1080,P=64,rows=info.ex.length;
 var H=190+70+70+66+40+(rows?rows*140:90)+120;
 var cv=document.createElement('canvas');cv.width=W;cv.height=H;
 var g=cv.getContext('2d');
-g.fillStyle='#0e110e';g.fillRect(0,0,W,H);
-g.fillStyle='#10b981';g.fillRect(0,0,W,190);
+g.fillStyle='#111111';g.fillRect(0,0,W,H);
+g.fillStyle='#facc15';g.fillRect(0,0,W,190);
 g.fillStyle='#000';g.font='800 54px system-ui, sans-serif';g.fillText('Mis Entrenos',P,92);
-g.font='28px system-ui, sans-serif';g.fillStyle='#063d1f';g.fillText(info.date,P,146);
+g.font='28px system-ui, sans-serif';g.fillStyle='#000000';g.fillText(info.date,P,146);
 var y=262;
 g.fillStyle='#f2f2f2';g.font='800 46px system-ui, sans-serif';g.fillText(fitTxt(g,info.person,W-2*P),P,y);y+=70;
-g.fillStyle='#10b981';g.font='800 40px system-ui, sans-serif';g.fillText(fitTxt(g,info.sport+' · '+info.title,W-2*P),P,y);y+=66;
-g.fillStyle='#263026';g.fillRect(P,y,W-2*P,3);y+=52;
+g.fillStyle='#facc15';g.font='800 40px system-ui, sans-serif';g.fillText(fitTxt(g,info.sport+' · '+info.title,W-2*P),P,y);y+=66;
+g.fillStyle='#2e2e2e';g.fillRect(P,y,W-2*P,3);y+=52;
 if(!rows){g.fillStyle='#a8b0a8';g.font='40px system-ui, sans-serif';g.fillText('Hoy toca descanso',P,y+40)}
 info.ex.forEach(function(e,i){
-g.fillStyle='#1a201a';rr(g,P,y,W-2*P,120,24);g.fill();
+g.fillStyle='#1c1c1c';rr(g,P,y,W-2*P,120,24);g.fill();
 g.fillStyle='#f2f2f2';g.font='800 38px system-ui, sans-serif';g.fillText(fitTxt(g,(i+1)+'. '+e.name,W-2*P-64),P+32,y+52);
-g.fillStyle='#a8b0a8';g.font='32px system-ui, sans-serif';g.fillText(e.detail,P+32,y+96);
+g.fillStyle='#a3a3a3';g.font='32px system-ui, sans-serif';g.fillText(e.detail,P+32,y+96);
 y+=140});
-g.fillStyle='#8a938a';g.font='28px system-ui, sans-serif';
+g.fillStyle='#8a8a8a';g.font='28px system-ui, sans-serif';
 g.fillText('dsamm93.github.io/mis-entrenos',P,H-52);
 cv.toBlob(function(b){
 if(!b)return;
