@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis entrenos</title>
-<!-- v5.1: 1 serie por defecto + botón Añadir serie -->
+<!-- v5.2: número de series editable (input +/−) en Hoy y Plan + botón Añadir serie -->
 <style>
 :root{--bg:#000000;--card:#121712;--ink:#eef2ee;--mute:#8fa08f;--line:#232b23;--acc:#10b981;--accink:#000000;--soft:#0e2a18;--warn:#e58a5e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -127,6 +127,7 @@ function setSeriesW(e,i,w){normEx(e);i=Math.max(0,Math.min(i,e.series.length-1))
 function setSeriesReps(e,i,r){normEx(e);i=Math.max(0,Math.min(i,e.series.length-1));e.series[i].reps=Math.max(1,parseInt(r)||1);normEx(e);logW(e)}
 function addSeries(e){normEx(e);var l=e.series[e.series.length-1];e.series.push({reps:l.reps,w:l.w});normEx(e);logW(e)}
 function delSeries(e,i){normEx(e);if(e.series.length<=1)return false;e.series.splice(Math.max(0,Math.min(i,e.series.length-1)),1);normEx(e);logW(e);return true}
+function setSeriesCount(e,n){normEx(e);n=Math.min(20,Math.max(1,parseInt(n)||1));while(e.series.length<n)addSeries(e);if(e.series.length>n)e.series.length=n;normEx(e);logW(e)}
 function wsum(e){normEx(e);var ws=e.series.map(function(s){return s.w}),runs=[],cur=ws[0],n=1;for(var i=1;i<ws.length;i++){if(ws[i]===cur)n++;else{runs.push([cur,n]);cur=ws[i];n=1}}runs.push([cur,n]);if(runs.length===1)return String(cur);return runs.map(function(r){return r[0]+'×'+r[1]}).join(', ')}
 function wsMixed(e){normEx(e);for(var i=1;i<e.series.length;i++)if(e.series[i].w!==e.series[0].w)return true;return false}
 function repsMixed(e){normEx(e);for(var i=1;i<e.series.length;i++)if(e.series[i].reps!==e.series[0].reps)return true;return false}
@@ -141,6 +142,7 @@ if(!n)return h+'<div class="empty">Hoy no hay '+c.n.toLowerCase()+' en tu plan.<
 h+='<div class="meta">'+k+' de '+n+' listos</div><div class="bar"><i style="width:'+(100*k/n)+'%"></i></div>';
 d.ex.forEach(function(e){normEx(e);var ok=dn.indexOf(e.id)>-1,l=lastLog(e.name);
 h+='<div class="card'+(ok?' ok':'')+'"><div class="row"><div class="grow"><div class="nm">'+esc(e.name)+'</div><div class="meta">'+exDetail(e)+(l?' · antes: '+l.w+' '+c.u+' ('+fmt(new Date(l.date+'T12:00:00'))+')':'')+'</div></div><button class="chk" data-a="done" data-id="'+e.id+'" aria-label="Marcar listo">'+(ok?'✓':'')+'</button></div>';
+if(S.sport!=='run')h+='<div class="step"><span class="meta" style="min-width:46px">Series</span><button data-a="decN" data-id="'+e.id+'" aria-label="Menos series">−</button><input type="number" inputmode="numeric" step="1" min="1" max="20" value="'+e.series.length+'" data-f="sn" data-id="'+e.id+'" aria-label="Número de series" style="width:56px"><button data-a="incN" data-id="'+e.id+'" aria-label="Más series">+</button></div>';
 e.series.forEach(function(s,i){
 if(S.sport==='run'){
 h+='<div class="step"><input type="number" inputmode="numeric" step="1" min="1" value="'+s.reps+'" data-f="sreps" data-id="'+e.id+'" data-i="'+i+'" aria-label="'+c.l.reps+'" style="width:64px"><span class="meta">min</span><button data-a="decS" data-id="'+e.id+'" data-i="'+i+'" aria-label="Menos">−</button><input type="number" inputmode="decimal" step="0.5" value="'+s.w+'" data-f="sw" data-id="'+e.id+'" data-i="'+i+'" aria-label="'+c.l.w+'" style="width:72px"><button data-a="incS" data-id="'+e.id+'" data-i="'+i+'" aria-label="Más">+</button><span class="meta">'+c.u+'</span></div>';
@@ -194,6 +196,7 @@ for(var i=1;i<=7;i++){var x=i%7;h+='<button class="'+(x===editDay?'on ':'')+(x==
 h+='</div><input class="t" value="'+esc(d.title)+'" data-f="title" aria-label="Nombre del día">';
 d.ex.forEach(function(e){normEx(e);
 h+='<div class="card"><input class="n" value="'+esc(e.name)+'" data-f="name" data-id="'+e.id+'" aria-label="Ejercicio">';
+if(S.sport!=='run')h+='<div class="step"><span class="meta" style="min-width:46px">Series</span><button data-a="decN" data-id="'+e.id+'" aria-label="Menos series">−</button><input type="number" inputmode="numeric" step="1" min="1" max="20" value="'+e.series.length+'" data-f="sn" data-id="'+e.id+'" aria-label="Número de series" style="width:56px"><button data-a="incN" data-id="'+e.id+'" aria-label="Más series">+</button></div>';
 e.series.forEach(function(s,i){
 h+='<div class="step">'+(S.sport==='run'?'':'<span class="meta" style="min-width:46px">Serie '+(i+1)+'</span>')
 +'<label style="flex:1;min-width:0">'+c.l.reps+'<input class="n" type="number" inputmode="numeric" step="1" min="1" value="'+s.reps+'" data-f="sreps" data-id="'+e.id+'" data-i="'+i+'"></label>'
@@ -339,6 +342,8 @@ else if(a==='done'){var dn=S.done[today]=S.done[today]||[],i=dn.indexOf(id);if(i
 else if(a==='incS'&&e){setSeriesW(e,+b.dataset.i,Math.round(((+e.series[+b.dataset.i].w)+st)*10)/10)}
 else if(a==='decS'&&e){setSeriesW(e,+b.dataset.i,Math.max(0,Math.round(((+e.series[+b.dataset.i].w)-st)*10)/10))}
 else if(a==='addS'&&e){addSeries(e)}
+else if(a==='incN'&&e){setSeriesCount(e,e.series.length+1)}
+else if(a==='decN'&&e){setSeriesCount(e,e.series.length-1)}
 else if(a==='delS'&&e){delSeries(e,+b.dataset.i)}
 else if(a==='add'){plan(editDay).ex.push(ex('Nuevo ejercicio',1,S.sport==='run'?30:10,0))}
 else if(a==='del'){plan(editDay).ex=plan(editDay).ex.filter(function(x){return x.id!==id})}
@@ -359,7 +364,8 @@ if(f==='title'){plan(editDay).title=i.value}
 else{var e=find(i.dataset.id);if(!e)return;
 if(f==='name')e.name=i.value;
 else if(f==='sreps')setSeriesReps(e,+i.dataset.i,parseInt(i.value)||1);
-else if(f==='sw')setSeriesW(e,+i.dataset.i,Math.max(0,parseFloat(i.value)||0));}
+else if(f==='sw')setSeriesW(e,+i.dataset.i,Math.max(0,parseFloat(i.value)||0));
+else if(f==='sn'){setSeriesCount(e,parseInt(i.value)||1);save();draw();return}}
 save();if(tab==='hoy')draw()});
 draw();
 </script>

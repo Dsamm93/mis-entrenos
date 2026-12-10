@@ -23,7 +23,14 @@ NOTA
 El funcionamiento sin conexión se activa después de abrir la URL publicada al menos
 una vez con internet. En iOS, la instalación se hace desde Safari.
 
-CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 8 dic 2026)
+CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 10 dic 2026)
+- Número de series editable (v5.2): cada ejercicio (Gym y Funcional) ahora
+  tiene un control "Series" con botones − / + y un número que puedes
+  escribir directamente. Si pones 4, el ejercicio queda con 4 series;
+  las series nuevas copian las repeticiones y el peso de la última. Cada
+  serie sigue teniendo sus propias repeticiones y peso, y el botón
+  "Añadir serie" sigue ahí para agregar una serie más con repeticiones
+  diferentes. En Running no hay control de series (sigue siendo 1 serie).
 - Una sola serie por defecto (v5.1): cada ejercicio muestra una sola serie
   al principio, con el botón "Añadir serie" para agregar más. Si tenías
   ejercicios con varias series, quedan con la primera serie (sus
