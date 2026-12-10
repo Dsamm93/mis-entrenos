@@ -24,6 +24,11 @@ El funcionamiento sin conexión se activa después de abrir la URL publicada al 
 una vez con internet. En iOS, la instalación se hace desde Safari.
 
 CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 10 dic 2026)
+- Peso 0 no se muestra (v5.4): cuando una serie no tiene peso (por
+  ejemplo, ejercicios con el propio cuerpo como Burpees), el 0 ya no
+  aparece en el resumen del ejercicio, ni en el peso anterior, ni en el
+  campo de Peso (queda en blanco para que escribas si quieres). El
+  resumen solo muestra los pesos que sí tienen valor.
 - Detalle series × reps × peso (v5.3): el resumen de cada ejercicio ahora
   pone primero el número de series. Antes un Pull Down con 2 series de
   12 repeticiones se veía como "12×40 ×2" y se leía al revés; ahora se ve
