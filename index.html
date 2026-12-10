@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis entrenos</title>
-<!-- v5.2: número de series editable (input +/−) en Hoy y Plan + botón Añadir serie -->
+<!-- v5.3: detalle series × reps × peso (el conteo de series va primero) -->
 <style>
 :root{--bg:#000000;--card:#121712;--ink:#eef2ee;--mute:#8fa08f;--line:#232b23;--acc:#10b981;--accink:#000000;--soft:#0e2a18;--warn:#e58a5e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -128,10 +128,10 @@ function setSeriesReps(e,i,r){normEx(e);i=Math.max(0,Math.min(i,e.series.length-
 function addSeries(e){normEx(e);var l=e.series[e.series.length-1];e.series.push({reps:l.reps,w:l.w});normEx(e);logW(e)}
 function delSeries(e,i){normEx(e);if(e.series.length<=1)return false;e.series.splice(Math.max(0,Math.min(i,e.series.length-1)),1);normEx(e);logW(e);return true}
 function setSeriesCount(e,n){normEx(e);n=Math.min(20,Math.max(1,parseInt(n)||1));while(e.series.length<n)addSeries(e);if(e.series.length>n)e.series.length=n;normEx(e);logW(e)}
-function wsum(e){normEx(e);var ws=e.series.map(function(s){return s.w}),runs=[],cur=ws[0],n=1;for(var i=1;i<ws.length;i++){if(ws[i]===cur)n++;else{runs.push([cur,n]);cur=ws[i];n=1}}runs.push([cur,n]);if(runs.length===1)return String(cur);return runs.map(function(r){return r[0]+'×'+r[1]}).join(', ')}
+function wsum(e){normEx(e);var ws=e.series.map(function(s){return s.w}),runs=[],cur=ws[0],n=1;for(var i=1;i<ws.length;i++){if(ws[i]===cur)n++;else{runs.push([cur,n]);cur=ws[i];n=1}}runs.push([cur,n]);if(runs.length===1)return String(cur);return runs.map(function(r){return (r[1]>1?r[1]+' × ':'')+r[0]}).join(', ')}
 function wsMixed(e){normEx(e);for(var i=1;i<e.series.length;i++)if(e.series[i].w!==e.series[0].w)return true;return false}
 function repsMixed(e){normEx(e);for(var i=1;i<e.series.length;i++)if(e.series[i].reps!==e.series[0].reps)return true;return false}
-function psum(e){normEx(e);var runs=[],cur=e.series[0],n=1;for(var i=1;i<e.series.length;i++){var s=e.series[i];if(s.reps===cur.reps&&s.w===cur.w)n++;else{runs.push([cur.reps,cur.w,n]);cur=s;n=1}}runs.push([cur.reps,cur.w,n]);if(e.w===0)return runs.map(function(r){return r[0]+(r[2]>1?' ×'+r[2]:'')}).join(', ');return runs.map(function(r){return r[0]+'×'+r[1]+(r[2]>1?' ×'+r[2]:'')}).join(', ')}
+function psum(e){normEx(e);var runs=[],cur=e.series[0],n=1;for(var i=1;i<e.series.length;i++){var s=e.series[i];if(s.reps===cur.reps&&s.w===cur.w)n++;else{runs.push([cur.reps,cur.w,n]);cur=s;n=1}}runs.push([cur.reps,cur.w,n]);if(e.w===0)return runs.map(function(r){return (r[2]>1?r[2]+' × ':'')+r[0]}).join(', ');return runs.map(function(r){return (r[2]>1?r[2]+' × ':'')+r[0]+'×'+r[1]}).join(', ')}
 function exDetail(e){normEx(e);var c=cfg(),u=c.u;if(S.sport==='run')return c.sum(e)+' · '+e.w+' '+u;if(!repsMixed(e)){if(e.w===0)return c.sum(e);return c.sum(e)+' · '+(wsMixed(e)?wsum(e):e.w)+' '+u}return psum(e)+(e.w>0?' '+u:'')}
 function find(id){var d=plan(tab==='hoy'?dow:editDay);for(var i=0;i<d.ex.length;i++)if(d.ex[i].id===id)return d.ex[i]}
 function chips(cnt){return'<div class="days sp">'+SK.map(function(k){var n=cnt?tpl(k,dow,tab==='plan'?editWeek:curW()).ex.length:0;return'<button class="'+(k===S.sport?'on':'')+'" data-a="sport" data-s="'+k+'">'+SP[k].n+(n?'<span class="cnt">'+n+'</span>':'')+'</button>'}).join('')+'</div>'}
