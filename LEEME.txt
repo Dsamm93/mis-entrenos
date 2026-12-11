@@ -23,7 +23,12 @@ NOTA
 El funcionamiento sin conexión se activa después de abrir la URL publicada al menos
 una vez con internet. En iOS, la instalación se hace desde Safari.
 
-CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 10 dic 2026)
+CAMBIOS EN ESTA VERSIÓN (revisado por Mica, 11 dic 2026)
+- Menú arriba a la izquierda (v5.6): las pestañas ya no están abajo.
+  Ahora hay un botón de menú (☰) en la esquina superior izquierda; al
+  tocarlo se abre la lista: Hoy, Plan, Semana, Progreso, Usuario,
+  Timer y Reporte. La sección que antes se llamaba "Personas" ahora se
+  llama "Usuario".
 - Tema negro con amarillo (v5.5): toda la app ahora es fondo negro con
   acento amarillo #facc15 (antes verde esmeralda): botones, barra de
   progreso, palomita, pestañas y la imagen para compartir. El icono de
