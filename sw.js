@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mis-entrenos-v4';
+const CACHE_NAME = 'mis-entrenos-v5';
 const APP_FILES = [
   './',
   './index.html',

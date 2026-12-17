@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mis entrenos</title>
-<!-- v5.9: dictado por voz (corrección: se agrega al pausar o al tocar Listo) -->
+<!-- v6.0: dictado por voz confiable en iPhone (una frase por toque) -->
 <style>
 :root{--bg:#000000;--card:#161616;--ink:#f2f2f2;--mute:#9a9a9a;--line:#262626;--acc:#facc15;--accink:#000000;--soft:#2b2505;--warn:#e58a5e;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -283,13 +283,17 @@ return added}
 var toastT=null;
 function toast(msg){try{var old=document.getElementById('toast');if(old)old.remove();var d=document.createElement('div');d.id='toast';d.className='toast';d.textContent=msg;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(function(){if(d.parentNode)d.remove()},4200)}catch(e){}}
 var micRec=null,micOn=false,micAdded=0,micRestarts=[],micPending='',micTimer=null,micFlushed={t:'',at:0};
+var isIOS=(typeof navigator!=='undefined'&&/iPhone|iPad|iPod/.test(navigator.userAgent||''));
+var micSR=null,micHeard=false,micSessionAdded=0,micWatchT=null,micWatchT2=null,micBtnMode='listo';
 function micBar(show,txt){try{
 var bar=document.getElementById('micbar');
 if(!show){if(bar)bar.remove();return}
 if(!bar){bar=document.createElement('div');bar.id='micbar';bar.className='micbar';
 bar.innerHTML='<span class="micdot"></span><div class="mictxt" id="mictxt"></div><button class="btn p" id="micstop" style="height:44px">Listo</button>';
 document.body.appendChild(bar);
-document.getElementById('micstop').addEventListener('click',function(){stopMic(true)})}
+document.getElementById('micstop').addEventListener('click',function(){
+if(micBtnMode==='otro'){micBtnMode='listo';this.textContent='Listo';micBar(true,'Escuchando… di el siguiente ejercicio');startRec(micSR)}
+else stopMic(true)})}
 document.getElementById('mictxt').textContent=txt||'Escuchando… di el ejercicio'}catch(e){}}
 function flushPending(){
 clearTimeout(micTimer);micTimer=null;
@@ -297,12 +301,13 @@ var txt=micPending.trim();micPending='';
 if(!txt)return 0;
 if(Date.now()-micFlushed.at<5000&&(normTxt(txt)===micFlushed.t||!micOn))return 0;
 var added=addVoiceText(txt);
-if(added.length){micAdded+=added.length;micFlushed={t:normTxt(txt),at:Date.now()};var v=added[added.length-1];
-if(micOn)micBar(true,'✓ '+v.name+(S.sport==='run'?' · '+v.reps+' min'+(v.w>0?' · '+v.w+' km':''):' · '+v.series+' series × '+v.reps+(v.w>0?' · '+v.w+' kg':''))+' — sigue dictando o toca Listo')}
+if(added.length){micAdded+=added.length;micSessionAdded+=added.length;micFlushed={t:normTxt(txt),at:Date.now()};var v=added[added.length-1];
+if(micOn)micBar(true,'✓ '+v.name+(S.sport==='run'?' · '+v.reps+' min'+(v.w>0?' · '+v.w+' km':''):' · '+v.series+' series × '+v.reps+(v.w>0?' · '+v.w+' kg':''))+(isIOS?'':' — sigue dictando o toca Listo'))}
 else if(micOn)micBar(true,'No entendí «'+txt+'». Inténtalo de nuevo.');
 return added.length}
 function stopMic(manual){
 flushPending();
+clearTimeout(micWatchT);clearTimeout(micWatchT2);micBtnMode='listo';
 micOn=false;
 if(micRec){try{micRec.stop()}catch(e){}micRec=null}
 micBar(false);
@@ -312,13 +317,19 @@ function toggleMic(){
 if(micOn){stopMic(true);return}
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){toast('Este navegador no permite dictado aquí. Abre la app en Safari o Chrome, o usa el micrófono del teclado en el nombre del ejercicio.');return}
-micOn=true;micAdded=0;micRestarts=[];
+micSR=SR;micOn=true;micAdded=0;micRestarts=[];micBtnMode='listo';
+if(isIOS&&navigator.standalone)toast('Ojo: desde el ícono de inicio el dictado puede fallar en iPhone. Si no te escucha, abre la app en Safari.');
 micBar(true,S.sport==='run'?'Escuchando… di: «Rodaje, 30 minutos, 5 kilómetros»':'Escuchando… di: «Sentadilla, 4 series de 12 con 40 kilos»');
 startRec(SR)}
 function startRec(SR){
-var rec=new SR();micRec=rec;
-rec.lang='es-MX';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;
+var rec=new SR();micRec=rec;micHeard=false;micSessionAdded=0;micBtnMode='listo';
+try{var mb=document.getElementById('micstop');if(mb)mb.textContent='Listo'}catch(e){}
+rec.lang='es-MX';rec.interimResults=true;rec.continuous=!isIOS;rec.maxAlternatives=1;
+clearTimeout(micWatchT);clearTimeout(micWatchT2);
+micWatchT=setTimeout(function(){if(micOn&&!micHeard)micBar(true,'No te escucho todavía… acércate al micrófono y habla fuerte.')},8000);
+micWatchT2=setTimeout(function(){if(micOn&&!micHeard){stopMic(false);toast('No detecté tu voz. Toca «Dictar ejercicio», acércate al micrófono y habla fuerte. Si abriste la app desde el ícono de inicio, prueba abrirla en Safari.')}},16000);
 rec.onresult=function(ev){
+micHeard=true;clearTimeout(micWatchT);clearTimeout(micWatchT2);
 var interim='',finalTxt='';
 for(var i=ev.resultIndex;i<ev.results.length;i++){
 var r=ev.results[i];
@@ -329,13 +340,22 @@ micPending=interim;micBar(true,interim);
 clearTimeout(micTimer);
 micTimer=setTimeout(function(){
 if(flushPending()&&micOn&&micRec){try{micRec.stop()}catch(e){}}
-},2800)}};
+},3500)}};
 rec.onerror=function(ev){
 if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){stopMic(false);toast('No se pudo usar el micrófono. Da permiso en el navegador o usa el micrófono del teclado en el nombre del ejercicio.')}
-else if(ev.error==='audio-capture'){stopMic(false);toast('No se encontró micrófono en este dispositivo.')}};
+else if(ev.error==='audio-capture'){stopMic(false);toast('No se encontró micrófono en este dispositivo.')}
+else if(ev.error==='network'){stopMic(false);toast('El dictado necesita internet. Revisa tu conexión e inténtalo de nuevo.')}};
 rec.onend=function(){
 flushPending();
+clearTimeout(micWatchT);clearTimeout(micWatchT2);
 if(!micOn)return;
+if(isIOS){
+if(micSessionAdded>0){
+micBtnMode='otro';
+try{var b=document.getElementById('micstop');if(b)b.textContent='🎤 Otro';
+var tx=document.getElementById('mictxt');if(tx&&tx.textContent.indexOf('✓')===0)tx.textContent=tx.textContent+' — toca 🎤 Otro para el siguiente'}catch(e){}
+}else{stopMic(false);toast('No detecté tu voz. Toca «Dictar ejercicio», acércate al micrófono y habla fuerte. Si abriste la app desde el ícono de inicio, prueba abrirla en Safari.')}
+return}
 var nowMs=Date.now();micRestarts=micRestarts.filter(function(x){return nowMs-x<4000});micRestarts.push(nowMs);
 if(micRestarts.length>6){stopMic(false);toast('El dictado se detuvo. Toca «Dictar ejercicio» para intentarlo de nuevo.');return}
 try{rec.start()}catch(e){setTimeout(function(){if(micOn)startRec(SR)},300)}};
